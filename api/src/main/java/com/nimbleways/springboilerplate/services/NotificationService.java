@@ -1,4 +1,4 @@
-package com.nimbleways.springboilerplate.services.implementations;
+package com.nimbleways.springboilerplate.services;
 
 import java.time.LocalDate;
 
@@ -11,6 +11,7 @@ public class NotificationService {
     public void sendDelayNotification(int leadTime, String productName) {
     }
 
+    
     public void sendOutOfStockNotification(String productName) {
     }
 

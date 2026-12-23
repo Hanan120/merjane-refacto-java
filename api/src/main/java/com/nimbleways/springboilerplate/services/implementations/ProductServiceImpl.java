@@ -2,6 +2,8 @@ package com.nimbleways.springboilerplate.services.implementations;
 
 import java.time.LocalDate;
 
+import com.nimbleways.springboilerplate.services.NotificationService;
+import com.nimbleways.springboilerplate.services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -9,7 +11,7 @@ import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.repositories.ProductRepository;
 
 @Service
-public class ProductService {
+public class ProductServiceImpl implements ProductService {
 
     @Autowired
     ProductRepository pr;
@@ -45,5 +47,41 @@ public class ProductService {
             p.setAvailable(0);
             pr.save(p);
         }
+    }
+
+
+    @Override
+    public void processProduct(Product p) {
+        switch (p.getType()) {
+            case "NORMAL":
+                handleNormalProduct(p);
+                break;
+
+            case "SEASONAL":
+                handleSeasonalProduct(p);
+                break;
+
+            case "EXPIRABLE":
+                handleExpiredProduct(p);
+                break;
+
+            default:
+                throw new IllegalArgumentException(
+                        "Unknown product type: " + p.getType());
+        }
+    }
+
+    @Override
+    public void handleNormalProduct(Product p) {
+        if (p.getAvailable() > 0) {
+            p.setAvailable(p.getAvailable() - 1);
+            pr.save(p);
+        } else {
+            int leadTime = p.getLeadTime();
+            if (leadTime > 0) {
+                notifyDelay(leadTime, p);
+            }
+        }
+
     }
 }
