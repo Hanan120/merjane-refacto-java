@@ -18,17 +18,18 @@ public class ProductServiceImpl implements ProductService {
     private  final ProductRepository pr;
     private  final NotificationService ns;
 
-    private  void notifyDelay(int leadTime, Product p) {
+    @Override
+    public void notifyDelay(int leadTime, Product p) {
         p.setLeadTime(leadTime);
         pr.save(p);
         ns.sendDelayNotification(leadTime, p.getName());
     }
 
     private void handleNormalProduct(Product p) {
-        if (p.getAvailable() > 0) {
+        if (p.getAvailable() != null && p.getAvailable() > 0 ) {
             p.setAvailable(p.getAvailable() - 1);
             pr.save(p);
-        } else if (p.getLeadTime() > 0){
+        } else if (p.getLeadTime() != null && p.getLeadTime() > 0){
             notifyDelay(p.getLeadTime(), p);
         }
     }
@@ -44,7 +45,7 @@ public class ProductServiceImpl implements ProductService {
             return;
         }
 
-        if (p.getAvailable() > 0) {
+        if (p.getAvailable() != null && p.getAvailable() > 0) {
             p.setAvailable(p.getAvailable() - 1);
             pr.save(p);
             return;
@@ -61,7 +62,7 @@ public class ProductServiceImpl implements ProductService {
 
     private void handleExpiredProduct(Product p) {
         LocalDate today = LocalDate.now();
-        
+
         if (p.getExpiryDate().isBefore(today)) {
             ns.sendExpirationNotification(p.getName(), p.getExpiryDate());
             p.setAvailable(0);
@@ -69,7 +70,7 @@ public class ProductServiceImpl implements ProductService {
             return;
         }
 
-        if (p.getAvailable() > 0) {
+        if (p.getAvailable() != null && p.getAvailable() > 0) {
             p.setAvailable(p.getAvailable() - 1);
             pr.save(p);
         }

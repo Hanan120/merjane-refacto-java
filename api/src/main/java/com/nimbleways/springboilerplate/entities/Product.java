@@ -18,10 +18,11 @@ public class Product {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "lead_time")
+
+    @Column(name = "lead_time", nullable = false)
     private Integer leadTime;
 
-    @Column(name = "available")
+    @Column(name = "available", nullable = false)
     private Integer available;
 
     @Column(name = "type")
