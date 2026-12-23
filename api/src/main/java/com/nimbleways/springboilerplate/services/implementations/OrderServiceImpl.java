@@ -6,18 +6,18 @@ import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.repositories.OrderRepository;
 import com.nimbleways.springboilerplate.services.OrderService;
 import com.nimbleways.springboilerplate.services.ProductService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
 
-    @Autowired
-    private ProductService ps;
 
-    @Autowired
-    private OrderRepository or;
+    private  final ProductService ps;
+
+    private final OrderRepository or;
 
     @Override
     @Transactional

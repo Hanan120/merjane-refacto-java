@@ -4,50 +4,77 @@ import java.time.LocalDate;
 
 import com.nimbleways.springboilerplate.services.NotificationService;
 import com.nimbleways.springboilerplate.services.ProductService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.repositories.ProductRepository;
 
 @Service
+@RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
 
-    @Autowired
-    ProductRepository pr;
 
-    @Autowired
-    NotificationService ns;
+    private  final ProductRepository pr;
+    private  final NotificationService ns;
 
-    public void notifyDelay(int leadTime, Product p) {
+    private  void notifyDelay(int leadTime, Product p) {
         p.setLeadTime(leadTime);
         pr.save(p);
         ns.sendDelayNotification(leadTime, p.getName());
     }
 
-    public void handleSeasonalProduct(Product p) {
-        if (LocalDate.now().plusDays(p.getLeadTime()).isAfter(p.getSeasonEndDate())) {
+    private void handleNormalProduct(Product p) {
+        if (p.getAvailable() > 0) {
+            p.setAvailable(p.getAvailable() - 1);
+            pr.save(p);
+        } else if (p.getLeadTime() > 0){
+            notifyDelay(p.getLeadTime(), p);
+        }
+    }
+
+    private void handleSeasonalProduct(Product p) {
+
+        LocalDate today = LocalDate.now();
+
+        boolean seasonActive = today.isAfter(p.getSeasonStartDate()) && today.isBefore(p.getSeasonEndDate());
+
+        if (!seasonActive) {
+            ns.sendOutOfStockNotification(p.getName());
+            return;
+        }
+
+        if (p.getAvailable() > 0) {
+            p.setAvailable(p.getAvailable() - 1);
+            pr.save(p);
+            return;
+        }
+
+        if (today.plusDays(p.getLeadTime()).isAfter(p.getSeasonEndDate())) {
             ns.sendOutOfStockNotification(p.getName());
             p.setAvailable(0);
-            pr.save(p);
-        } else if (p.getSeasonStartDate().isAfter(LocalDate.now())) {
-            ns.sendOutOfStockNotification(p.getName());
             pr.save(p);
         } else {
             notifyDelay(p.getLeadTime(), p);
         }
     }
 
-    public void handleExpiredProduct(Product p) {
-        if (p.getAvailable() > 0 && p.getExpiryDate().isAfter(LocalDate.now())) {
-            p.setAvailable(p.getAvailable() - 1);
-            pr.save(p);
-        } else {
+    private void handleExpiredProduct(Product p) {
+        LocalDate today = LocalDate.now();
+        
+        if (p.getExpiryDate().isBefore(today)) {
             ns.sendExpirationNotification(p.getName(), p.getExpiryDate());
             p.setAvailable(0);
             pr.save(p);
+            return;
+        }
+
+        if (p.getAvailable() > 0) {
+            p.setAvailable(p.getAvailable() - 1);
+            pr.save(p);
         }
     }
+
 
 
     @Override
@@ -69,19 +96,5 @@ public class ProductServiceImpl implements ProductService {
                 throw new IllegalArgumentException(
                         "Unknown product type: " + p.getType());
         }
-    }
-
-    @Override
-    public void handleNormalProduct(Product p) {
-        if (p.getAvailable() > 0) {
-            p.setAvailable(p.getAvailable() - 1);
-            pr.save(p);
-        } else {
-            int leadTime = p.getLeadTime();
-            if (leadTime > 0) {
-                notifyDelay(leadTime, p);
-            }
-        }
-
     }
 }

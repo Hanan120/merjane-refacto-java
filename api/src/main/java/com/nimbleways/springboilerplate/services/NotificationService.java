@@ -11,7 +11,7 @@ public class NotificationService {
     public void sendDelayNotification(int leadTime, String productName) {
     }
 
-    
+
     public void sendOutOfStockNotification(String productName) {
     }
 
